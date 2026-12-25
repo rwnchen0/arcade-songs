@@ -25,7 +25,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./.output/public
+          path: ./.nuxt
   # Deployment job
   deploy:
     # Add a dependency to the build job
