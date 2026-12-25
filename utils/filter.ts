@@ -341,6 +341,7 @@ export function filterSheets(
         const buddySheets = song.sheets.filter((otherSheet) => (
           otherSheet.internalLevelValue != null
           && sheet.type === otherSheet.type
+          && sheet.difficulty !== otherSheet.difficulty
           && (filters.buddyMinLevelValue ?? 0) <= otherSheet.internalLevelValue)
           && otherSheet.internalLevelValue <= (filters.buddyMaxLevelValue ?? 15));
         buddySheetsToAdd.push(...buddySheets);
@@ -353,6 +354,7 @@ export function filterSheets(
         const buddySheets = song.sheets.filter((otherSheet) => (
           otherSheet.levelValue != null
           && sheet.type === otherSheet.type
+          && sheet.difficulty !== otherSheet.difficulty
           && (filters.buddyMinLevelValue ?? 0) <= otherSheet.levelValue)
           && otherSheet.levelValue <= (filters.buddyMaxLevelValue ?? 15));
         buddySheetsToAdd.push(...buddySheets);

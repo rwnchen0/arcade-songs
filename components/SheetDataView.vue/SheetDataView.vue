@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, provide, toRef } from '@nuxtjs/composition-api';
 import type { Sheet } from '~/types';
+import useSheetHeaders from '~/composables/useSheetHeaders';
 import SheetDataGrid from './SheetDataGrid.vue';
 import SheetDataTable from './SheetDataTable.vue';
 import SheetDataChart from './SheetDataChart.vue';
@@ -10,11 +11,13 @@ const props = defineProps<{
   displayMode: string;
 }>();
 
+const headers = useSheetHeaders();
+
 const sheetsPerPage = ref(48);
 const pageCount = ref(0);
 const currentPage = ref(1);
 const currentSheets = ref([]);
-const sortBy = ref(undefined);
+const sortBy = ref(headers.value.length ? headers.value[0].value : undefined);
 const sortDesc = ref(true);
 
 provide('sheets', toRef(props, 'sheets'));

@@ -25,9 +25,6 @@ const headers = useSheetHeaders();
       v-model="sortBy"
       :items="headers"
       :label="$vuetify.lang.t('$vuetify.dataTable.sortBy')"
-      :placeholder="$t('ui.default')"
-      persistent-placeholder
-      clearable
       hide-details
       class="d-flex align-center mx-auto my-5"
       style="width: 500px;"

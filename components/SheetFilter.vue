@@ -64,7 +64,7 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.categories != null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
         <v-select
           v-model="filters.categories"
@@ -84,9 +84,9 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.titles != null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
-        <div class="d-flex flex-grow-1 align-end" style="min-width: 0;">
+        <div class="d-flex flex-grow-1 align-start" style="min-width: 0;">
           <v-combobox
             v-model="filters.title"
             :items="filterOptions.titles"
@@ -95,6 +95,7 @@ watch(() => filters.value.syncBPM, () => {
             :placeholder="$t('ui.all')"
             persistent-placeholder
             clearable
+            :height="42"
           />
         </div>
         <div class="d-flex flex-grow-0 align-center pl-4 align-self-stretch">
@@ -126,7 +127,7 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.difficulties != null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
         <v-select
           v-model="filters.difficulties"
@@ -152,20 +153,68 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.levels != null"
         cols="12"
         md="6"
-        class="d-flex flex-column"
+        class="d-flex"
       >
-        <LevelFilter
-          :min-level-value.sync="filters.minLevelValue"
-          :max-level-value.sync="filters.maxLevelValue"
-          :sync-level-value.sync="filters.syncLevelValue"
-        />
-        <div class="d-flex">
-          <v-checkbox v-model="filters.useBuddyLevels" class="mr-2" />
+        <div class="d-flex flex-column flex-grow-1">
           <LevelFilter
-            :min-level-value.sync="filters.buddyMinLevelValue"
-            :max-level-value.sync="filters.buddyMaxLevelValue"
-            :sync-level-value.sync="filters.buddySyncLevelValue"
+            :min-level-value.sync="filters.minLevelValue"
+            :max-level-value.sync="filters.maxLevelValue"
+            :sync-level-value.sync="filters.syncLevelValue"
           />
+          <transition name="slide-fade">
+            <LevelFilter
+              v-if="filters.useBuddyLevels"
+              :min-level-value.sync="filters.buddyMinLevelValue"
+              :max-level-value.sync="filters.buddyMaxLevelValue"
+              :sync-level-value.sync="filters.buddySyncLevelValue"
+            />
+          </transition>
+        </div>
+        <div class="align-self-start">
+          <div
+            v-if="filterOptions.internalLevels != null && filterOptions.internalLevels.length !== 0"
+            class="d-flex flex-grow-0 align-center pl-4 align-self-stretch"
+          >
+            <v-tooltip top>
+              <template #activator="{ on }">
+                <v-btn
+                  icon
+                  :color="!filters.useInternalLevel ? null : 'accent'"
+                  @click="
+                    filters.useInternalLevel = !filters.useInternalLevel || null;
+                    // eslint-disable-next-line max-len
+                    gtag('event', 'InternalLevelFilterToggled', { gameCode, eventSource: 'SheetFilter' });
+                  "
+                  v-on="on"
+                >
+                  <v-icon size="2.4em">
+                    <!-- eslint-disable-next-line max-len -->
+                    {{ !filters.useInternalLevel ? 'mdi-closed-caption-outline' : 'mdi-closed-caption' }}
+                  </v-icon>
+                </v-btn>
+              </template>
+              <span v-text="$t('sfc.SheetFilter.useInternalLevel')" />
+            </v-tooltip>
+          </div>
+          <div
+            class="d-flex flex-grow-0 align-center pl-4 align-self-stretch"
+          >
+            <v-tooltip top>
+              <template #activator="{ on }">
+                <v-btn
+                  icon
+                  :color="!filters.useBuddyLevels ? null : 'accent'"
+                  @click="filters.useBuddyLevels = !filters.useBuddyLevels"
+                  v-on="on"
+                >
+                  <v-icon size="2.4em">
+                    {{ !filters.useBuddyLevels ? 'mdi-account-multiple-outline' : 'mdi-account-multiple' }}
+                  </v-icon>
+                </v-btn>
+              </template>
+              <span>Buddy level filter</span>
+            </v-tooltip>
+          </div>
         </div>
       </v-col>
       <!-- Version -->
@@ -173,7 +222,7 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.versions != null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
         <v-select
           v-model="filters.versions"
@@ -193,7 +242,7 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.types != null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
         <v-select
           v-model="filters.types"
@@ -213,9 +262,9 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.artists != null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
-        <div class="d-flex flex-grow-1 align-end" style="min-width: 0;">
+        <div class="d-flex flex-grow-1 align-start" style="min-width: 0;">
           <v-combobox
             v-model="filters.artist"
             :items="filterOptions.artists"
@@ -255,7 +304,7 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.noteDesigners != null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
         <v-select
           v-model="filters.noteDesigners"
@@ -275,9 +324,9 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.regions != null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
-        <div class="d-flex flex-grow-1 align-end" style="min-width: 0;">
+        <div class="d-flex flex-grow-1 align-start" style="min-width: 0;">
           <v-select
             v-model="filters.region"
             :items="filterOptions.regions"
@@ -315,9 +364,9 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filterOptions.bpms != null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
-        <div class="d-flex flex-grow-1 align-end" style="min-width: 0;">
+        <div class="d-flex flex-grow-1 align-start" style="min-width: 0;">
           <v-text-field
             v-model.number="filters.minBPM"
             type="number"
@@ -343,7 +392,7 @@ watch(() => filters.value.syncBPM, () => {
             </v-icon>
           </v-btn>
         </div>
-        <div class="d-flex flex-grow-1 align-end" style="min-width: 0;">
+        <div class="d-flex flex-grow-1 align-start" style="min-width: 0;">
           <v-text-field
             v-model.number="filters.maxBPM"
             type="number"
@@ -360,7 +409,7 @@ watch(() => filters.value.syncBPM, () => {
         v-if="filters.superFilter !== null"
         cols="12"
         md="6"
-        class="d-flex align-end"
+        class="d-flex align-start"
       >
         <v-textarea
           v-model="filters.superFilter"
@@ -395,5 +444,20 @@ watch(() => filters.value.syncBPM, () => {
       caret-color: transparent;
     }
   }
+}
+
+.slide-fade-enter-active {
+  transition: all 0.3s ease;
+}
+
+.slide-fade-leave-active {
+  transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+}
+
+.slide-fade-enter,
+.slide-fade-leave-to
+/* .slide-fade-leave-active below version 2.1.8 */ {
+  transform: translateY(-10px);
+  opacity: 0;
 }
 </style>

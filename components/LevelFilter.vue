@@ -50,7 +50,7 @@ watch(() => props.syncLevelValue, () => {
 </script>
 
 <template>
-  <div class="d-flex flex-grow-1">
+  <div class="d-flex flex-grow-1" style="min-height: 80px;">
     <div class="d-flex flex-grow-1 align-end" style="min-width: 0;">
       <v-select
         :value="props.minLevelValue"
@@ -86,31 +86,6 @@ watch(() => props.syncLevelValue, () => {
         clearable
         @input="emit('update:maxLevelValue', $event)"
       />
-    </div>
-    <div
-      v-if="filterOptions.internalLevels != null && filterOptions.internalLevels.length !== 0"
-      class="d-flex flex-grow-0 align-center pl-4 align-self-stretch"
-    >
-      <v-tooltip top>
-        <template #activator="{ on }">
-          <v-btn
-            icon
-            :color="!filters.useInternalLevel ? null : 'accent'"
-            @click="
-              filters.useInternalLevel = !filters.useInternalLevel || null;
-              // eslint-disable-next-line max-len
-              gtag('event', 'InternalLevelFilterToggled', { gameCode, eventSource: 'SheetFilter' });
-            "
-            v-on="on"
-          >
-            <v-icon size="2.4em">
-              <!-- eslint-disable-next-line max-len -->
-              {{ !filters.useInternalLevel ? 'mdi-closed-caption-outline' : 'mdi-closed-caption' }}
-            </v-icon>
-          </v-btn>
-        </template>
-        <span v-text="$t('sfc.SheetFilter.useInternalLevel')" />
-      </v-tooltip>
     </div>
   </div>
 </template>
