@@ -1,6 +1,24 @@
 <script setup lang="ts">
+import type { PropType } from 'vue';
 import { computed, inject, watch, Ref } from '@nuxtjs/composition-api';
+import useGtag from '~/composables/useGtag';
+import useGameInfo from '~/composables/useGameInfo';
 import type { Filters, FilterOptions } from '~/types';
+
+const props = defineProps({
+  minLevelValue: { type: Number as PropType<number | null>, default: null },
+  maxLevelValue: { type: Number as PropType<number | null>, default: null },
+  syncLevelValue: { type: Boolean as PropType<boolean | null>, default: null },
+});
+// eslint-disable-next-line no-spaced-func, func-call-spacing
+const emit = defineEmits<{
+  (event: 'update:minLevelValue', value: number | null): void;
+  (event: 'update:maxLevelValue', value: number | null): void;
+  (event: 'update:syncLevelValue', value: boolean | null): void;
+}>();
+
+const gtag = useGtag();
+const { gameCode } = useGameInfo();
 
 const filters: Ref<Filters> = inject('filters')!;
 const filterOptions: Ref<FilterOptions> = inject('filterOptions')!;
@@ -12,21 +30,21 @@ const currentLevelFilterOptions = computed(() => (
 ));
 
 // Sync Level Filter
-watch(() => filters.value.minLevelValue, () => {
-  if (filters.value.syncLevelValue) {
-    filters.value.maxLevelValue = filters.value.minLevelValue;
+watch(() => props.minLevelValue, () => {
+  if (props.syncLevelValue) {
+    emit('update:maxLevelValue', props.minLevelValue);
   }
 });
-watch(() => filters.value.maxLevelValue, () => {
-  if (filters.value.syncLevelValue) {
-    filters.value.minLevelValue = filters.value.maxLevelValue;
+watch(() => props.maxLevelValue, () => {
+  if (props.syncLevelValue) {
+    emit('update:minLevelValue', props.maxLevelValue);
   }
 });
-watch(() => filters.value.syncLevelValue, () => {
-  if (filters.value.syncLevelValue) {
-    const levelValue = filters.value.minLevelValue ?? filters.value.maxLevelValue;
-    filters.value.minLevelValue = levelValue;
-    filters.value.maxLevelValue = levelValue;
+watch(() => props.syncLevelValue, () => {
+  if (props.syncLevelValue) {
+    const levelValue = props.minLevelValue ?? props.maxLevelValue;
+    emit('update:minLevelValue', levelValue);
+    emit('update:maxLevelValue', levelValue);
   }
 }, { immediate: true });
 </script>
@@ -40,37 +58,38 @@ watch(() => filters.value.syncLevelValue, () => {
   >
     <div class="d-flex flex-grow-1 align-end" style="min-width: 0;">
       <v-select
-        v-model="filters.minLevelValue"
-        :items="currentLevelFilterOptions"
+        :value="props.minLevelValue"
         prepend-icon="mdi-numeric-9-plus-box-multiple-outline"
+        :items="currentLevelFilterOptions"
         :label="filters.useInternalLevel ? $t('term.minInternalLevel') : $t('term.minLevel')"
         :placeholder="currentLevelFilterOptions?.at(0)?.text ?? '?'"
         persistent-placeholder
-        clearable
+        @input="emit('update:minLevelValue', $event)"
       />
     </div>
     <div class="d-flex flex-grow-0 align-center px-2 align-self-stretch">
       <v-btn
         icon
-        :color="!filters.syncLevelValue ? null : 'accent'"
+        :color="!syncLevelValue ? null : 'accent'"
         @click="
-          filters.syncLevelValue = !filters.syncLevelValue || null;
-          $gtag('event', 'LevelFilterSyncToggled', { gameCode, eventSource: 'SheetFilter' });
+          emit('update:syncLevelValue', !syncLevelValue || null);
+          gtag('event', 'LevelFilterSyncToggled', { gameCode, eventSource: 'SheetFilter' });
         "
       >
         <v-icon size="2.0em">
-          {{ !filters.syncLevelValue ? 'mdi-link-off' : 'mdi-link' }}
+          {{ !syncLevelValue ? 'mdi-link-off' : 'mdi-link' }}
         </v-icon>
       </v-btn>
     </div>
     <div class="d-flex flex-grow-1 align-end" style="min-width: 0;">
       <v-select
-        v-model="filters.maxLevelValue"
+        :value="props.maxLevelValue"
         :items="currentLevelFilterOptions"
         :label="filters.useInternalLevel ? $t('term.maxInternalLevel') : $t('term.maxLevel')"
         :placeholder="currentLevelFilterOptions?.at(-1)?.text ?? '?'"
         persistent-placeholder
         clearable
+        @input="emit('update:maxLevelValue', $event)"
       />
     </div>
     <div
@@ -85,7 +104,7 @@ watch(() => filters.value.syncLevelValue, () => {
             @click="
               filters.useInternalLevel = !filters.useInternalLevel || null;
               // eslint-disable-next-line max-len
-              $gtag('event', 'InternalLevelFilterToggled', { gameCode, eventSource: 'SheetFilter' });
+              gtag('event', 'InternalLevelFilterToggled', { gameCode, eventSource: 'SheetFilter' });
             "
             v-on="on"
           >

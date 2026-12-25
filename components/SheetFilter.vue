@@ -105,7 +105,10 @@ watch(() => filters.value.syncBPM, () => {
                 :color="!filters.matchExactTitle ? null : 'accent'"
                 @click="
                   filters.matchExactTitle = !filters.matchExactTitle || null;
-                  $gtag('event', 'MatchExactTitleToggled', { gameCode, eventSource: 'SheetFilter' });
+                  gtag(
+                    'event',
+                    'MatchExactTitleToggled',
+                    { gameCode, eventSource: 'SheetFilter' });
                 "
                 v-on="on"
               >
@@ -145,7 +148,11 @@ watch(() => filters.value.syncBPM, () => {
         />
       </v-col>
       <!-- Level / Internal Level -->
-      <LevelFilter />
+      <LevelFilter
+        :min-level-value.sync="filters.minLevelValue"
+        :max-level-value.sync="filters.maxLevelValue"
+        :sync-level-value.sync="filters.syncLevelValue"
+      />
       <!-- Version -->
       <v-col
         v-if="filterOptions.versions != null"
@@ -212,7 +219,10 @@ watch(() => filters.value.syncBPM, () => {
                 :color="!filters.matchExactArtist ? null : 'accent'"
                 @click="
                   filters.matchExactArtist = !filters.matchExactArtist || null;
-                  $gtag('event', 'MatchExactArtistToggled', { gameCode, eventSource: 'SheetFilter' });
+                  gtag(
+                    'event',
+                    'MatchExactArtistToggled',
+                    { gameCode, eventSource: 'SheetFilter' });
                 "
                 v-on="on"
               >
@@ -272,7 +282,7 @@ watch(() => filters.value.syncBPM, () => {
                 :disabled="filters.region == null || filters.region.startsWith('!')"
                 @click="
                   filters.useRegionOverride = !filters.useRegionOverride || null;
-                  $gtag('event', 'RegionOverrideToggled', { gameCode, eventSource: 'SheetFilter' });
+                  gtag('event', 'RegionOverrideToggled', { gameCode, eventSource: 'SheetFilter' });
                 "
                 v-on="on"
               >
@@ -310,7 +320,7 @@ watch(() => filters.value.syncBPM, () => {
             :color="!filters.syncBPM ? null : 'accent'"
             @click="
               filters.syncBPM = !filters.syncBPM || null;
-              $gtag('event', 'BPMFilterSyncToggled', { gameCode, eventSource: 'SheetFilter' });
+              gtag('event', 'BPMFilterSyncToggled', { gameCode, eventSource: 'SheetFilter' });
             "
           >
             <v-icon size="2.0em">
