@@ -22,6 +22,7 @@ const nuxtConfig: NuxtConfig = {
 
   router: {
     trailingSlash: true,
+    base: '/arcade-songs/',
   },
 
   publicRuntimeConfig: {
