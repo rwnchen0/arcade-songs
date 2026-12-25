@@ -4,6 +4,7 @@ import type { Data } from '~/types';
 export function buildEmptyData(): Data {
   return {
     songs: [],
+    songIdxById: {},
     sheets: [],
 
     categories: [],
@@ -77,9 +78,17 @@ export function preprocessData(data: Data, dataSourceUrl: string, gameCode: stri
   }
 
   data.songs.reverse();
+  const songIdxById: {[songId: string]: number} = {};
+  data.songs.forEach((song, idx) => {
+    if (song.songId) {
+      songIdxById[song.songId] = idx;
+    }
+  });
 
-  // eslint-disable-next-line no-param-reassign
+  /* eslint-disable no-param-reassign */
   data.sheets = data.songs.flatMap((song) => song.sheets);
+  data.songIdxById = songIdxById;
+  /* eslint-enable no-param-reassign */
 
   for (const category of data.categories) {
     Object.freeze(category);
@@ -100,6 +109,7 @@ export function preprocessData(data: Data, dataSourceUrl: string, gameCode: stri
   }
 
   Object.freeze(data.songs);
+  Object.freeze(data.songIdxById);
   Object.freeze(data.sheets);
   Object.freeze(data.categories);
   Object.freeze(data.versions);

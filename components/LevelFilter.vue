@@ -50,12 +50,7 @@ watch(() => props.syncLevelValue, () => {
 </script>
 
 <template>
-  <v-col
-    v-if="filterOptions.levels != null"
-    cols="12"
-    md="6"
-    class="d-flex align-end"
-  >
+  <div class="d-flex flex-grow-1">
     <div class="d-flex flex-grow-1 align-end" style="min-width: 0;">
       <v-select
         :value="props.minLevelValue"
@@ -117,5 +112,5 @@ watch(() => props.syncLevelValue, () => {
         <span v-text="$t('sfc.SheetFilter.useInternalLevel')" />
       </v-tooltip>
     </div>
-  </v-col>
+  </div>
 </template>

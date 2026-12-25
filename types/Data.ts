@@ -3,6 +3,7 @@ import type { Sheet } from './Sheet';
 
 export type Data = {
   songs: Song[];
+  songIdxById: { [key: string]: number}
 
   categories: {
     category: string;

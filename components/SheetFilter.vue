@@ -148,11 +148,26 @@ watch(() => filters.value.syncBPM, () => {
         />
       </v-col>
       <!-- Level / Internal Level -->
-      <LevelFilter
-        :min-level-value.sync="filters.minLevelValue"
-        :max-level-value.sync="filters.maxLevelValue"
-        :sync-level-value.sync="filters.syncLevelValue"
-      />
+      <v-col
+        v-if="filterOptions.levels != null"
+        cols="12"
+        md="6"
+        class="d-flex flex-column"
+      >
+        <LevelFilter
+          :min-level-value.sync="filters.minLevelValue"
+          :max-level-value.sync="filters.maxLevelValue"
+          :sync-level-value.sync="filters.syncLevelValue"
+        />
+        <div class="d-flex">
+          <v-checkbox v-model="filters.useBuddyLevels" class="mr-2" />
+          <LevelFilter
+            :min-level-value.sync="filters.buddyMinLevelValue"
+            :max-level-value.sync="filters.buddyMaxLevelValue"
+            :sync-level-value.sync="filters.buddySyncLevelValue"
+          />
+        </div>
+      </v-col>
       <!-- Version -->
       <v-col
         v-if="filterOptions.versions != null"

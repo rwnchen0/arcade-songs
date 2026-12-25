@@ -36,9 +36,9 @@ const displayMode = ref('grid');
 
 const filters = ref(buildEmptyFilters());
 const filterOptions = computed(() => buildFilterOptions(data.value, i18n));
-
+console.log('filterOptions', filterOptions);
 const filteredSheets = computed(
-  () => filterSheets(data.value.sheets, filters.value),
+  () => filterSheets(data.value.sheets, filters.value, data.value.songs, data.value.songIdxById),
 );
 
 const preDisplayingSheets = computed(() => {

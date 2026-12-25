@@ -15,6 +15,10 @@ export type Filters = {
   minLevelValue: number | null;
   maxLevelValue: number | null;
   syncLevelValue: boolean | null;
+  useBuddyLevels: boolean;
+  buddyMinLevelValue: number | null;
+  buddyMaxLevelValue: number | null;
+  buddySyncLevelValue: boolean | null;
   useInternalLevel: boolean | null;
 
   noteDesigners: string[];

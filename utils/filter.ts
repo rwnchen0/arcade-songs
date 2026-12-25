@@ -1,7 +1,7 @@
 import { getRegionOverrideSheet, getCanonicalSheet } from '~/utils/sheet';
 import { parseBoolean, isEmptyArray } from '~/utils/misc';
 import type { NuxtI18nInstance } from '@nuxtjs/i18n';
-import type { Data, Sheet, Filters, FilterOptions } from '~/types';
+import type { Data, Sheet, Song, Filters, FilterOptions } from '~/types';
 
 const filterTypes = {
   categories: 'string[]',
@@ -48,6 +48,10 @@ export function buildEmptyFilters(): Filters {
     minLevelValue: null,
     maxLevelValue: null,
     syncLevelValue: null,
+    useBuddyLevels: false,
+    buddyMinLevelValue: null,
+    buddyMaxLevelValue: null,
+    buddySyncLevelValue: null,
     useInternalLevel: null,
 
     noteDesigners: [],
@@ -214,7 +218,12 @@ export function parseSuperFilter(superFilterText: string) {
   return (new Function(superFilterText))();
 }
 
-export function filterSheets(sheets: Sheet[], filters: Filters) {
+export function filterSheets(
+  sheets: Sheet[],
+  filters: Filters,
+  songs: Song[],
+  songsIdxById: {[key: string]: number},
+) {
   let result = sheets.slice();
 
   if (filters.useRegionOverride) {
@@ -322,6 +331,35 @@ export function filterSheets(sheets: Sheet[], filters: Filters) {
         ),
       );
     }
+  }
+  if (filters.useBuddyLevels) {
+    const buddySheetsToAdd: Sheet[] = [];
+    if (filters.useInternalLevel) {
+      result = result.filter((sheet) => {
+        if (!sheet.songId) return false;
+        const song = songs[songsIdxById[sheet.songId]];
+        const buddySheets = song.sheets.filter((otherSheet) => (
+          otherSheet.internalLevelValue != null
+          && sheet.type === otherSheet.type
+          && (filters.buddyMinLevelValue ?? 0) <= otherSheet.internalLevelValue)
+          && otherSheet.internalLevelValue <= (filters.buddyMaxLevelValue ?? 15));
+        buddySheetsToAdd.push(...buddySheets);
+        return buddySheets.length > 0;
+      });
+    } else {
+      result = result.filter((sheet) => {
+        if (!sheet.songId) return false;
+        const song = songs[songsIdxById[sheet.songId]];
+        const buddySheets = song.sheets.filter((otherSheet) => (
+          otherSheet.levelValue != null
+          && sheet.type === otherSheet.type
+          && (filters.buddyMinLevelValue ?? 0) <= otherSheet.levelValue)
+          && otherSheet.levelValue <= (filters.buddyMaxLevelValue ?? 15));
+        buddySheetsToAdd.push(...buddySheets);
+        return buddySheets.length > 0;
+      });
+    }
+    result.push(...buddySheetsToAdd);
   }
   if (typeof filters.minBPM === 'number') {
     result = result.filter(
