@@ -218,6 +218,11 @@ export function parseSuperFilter(superFilterText: string) {
   return (new Function(superFilterText))();
 }
 
+const anyLevelRangesContain = (ranges: Array<number>[], level: number) => ranges
+  .some((range) => level >= range[0] && level <= range[1]);
+const allLevelRangesContain = (ranges: Array<number>[], level: number) => ranges
+  .every((range) => level >= range[0] && level <= range[1]);
+
 export function filterSheets(
   sheets: Sheet[],
   filters: Filters,
@@ -333,6 +338,21 @@ export function filterSheets(
     }
   }
   if (filters.useBuddyLevels) {
+    const maxLevelValue = filters.maxLevelValue ?? 15;
+    const minLevelValue = filters.minLevelValue ?? 0;
+    const buddyMinLevelValue = filters.buddyMinLevelValue ?? 0;
+    const buddyMaxLevelValue = filters.buddyMaxLevelValue ?? 15;
+    const levelRangesToAdd: Array<number>[] = [];
+    if (buddyMinLevelValue < minLevelValue) {
+      levelRangesToAdd.push([buddyMinLevelValue, minLevelValue]);
+    }
+    if (buddyMaxLevelValue > maxLevelValue) {
+      levelRangesToAdd.push([maxLevelValue, buddyMaxLevelValue]);
+    }
+
+    console.log('levelRangesToAdd', levelRangesToAdd);
+    const buddyLevelRange = [buddyMinLevelValue, buddyMaxLevelValue];
+    const levelRange = [minLevelValue, maxLevelValue];
     const buddySheetsToAdd: Sheet[] = [];
     if (filters.useInternalLevel) {
       result = result.filter((sheet) => {
@@ -342,10 +362,11 @@ export function filterSheets(
           otherSheet.internalLevelValue != null
           && sheet.type === otherSheet.type
           && sheet.difficulty !== otherSheet.difficulty
-          && (filters.buddyMinLevelValue ?? 0) <= otherSheet.internalLevelValue)
-          && otherSheet.internalLevelValue <= (filters.buddyMaxLevelValue ?? 15));
+          && anyLevelRangesContain(levelRangesToAdd, otherSheet.internalLevelValue!)));
         buddySheetsToAdd.push(...buddySheets);
-        return buddySheets.length > 0;
+
+        return buddySheets.length > 0
+          || allLevelRangesContain([levelRange, buddyLevelRange], sheet.internalLevelValue!);
       });
     } else {
       result = result.filter((sheet) => {
@@ -355,10 +376,11 @@ export function filterSheets(
           otherSheet.levelValue != null
           && sheet.type === otherSheet.type
           && sheet.difficulty !== otherSheet.difficulty
-          && (filters.buddyMinLevelValue ?? 0) <= otherSheet.levelValue)
-          && otherSheet.levelValue <= (filters.buddyMaxLevelValue ?? 15));
+          && anyLevelRangesContain(levelRangesToAdd, otherSheet.levelValue!)));
         buddySheetsToAdd.push(...buddySheets);
-        return buddySheets.length > 0;
+
+        return buddySheets.length > 0
+          || allLevelRangesContain([levelRange, buddyLevelRange], sheet.levelValue!);
       });
     }
     result.push(...buddySheetsToAdd);
